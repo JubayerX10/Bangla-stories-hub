@@ -1,0 +1,49 @@
+<h1>Upload Story</h1>
+<a href="/logout">Logout</a>
+
+<div class="upload-container">
+  <form action="/upload" method="POST">
+    <input type="text" name="title" placeholder="Story Title" required>
+    <textarea name="content" placeholder="Write your story..." required></textarea>
+    <input type="text" name="tags" placeholder="Tags (comma-separated)">
+    <button type="submit">Upload</button>
+  </form>
+</div>
+
+<div class="story-list">
+  <h2>Existing Stories</h2>
+  <ul id="storyList"></ul>
+</div>
+
+<script>
+  async function loadStories() {
+    const res = await fetch('/stories');
+    const stories = await res.json();
+    const list = document.getElementById('storyList');
+    list.innerHTML = '';
+
+    stories.forEach((story, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <strong>${story.title}</strong> (${story.date}) 
+        <button onclick="deleteStory(${index})">Delete</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  async function deleteStory(index) {
+    const confirmed = confirm('Are you sure you want to delete this story?');
+    if (!confirmed) return;
+
+    const res = await fetch('/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ index })
+    });
+    if (res.ok) loadStories();
+    else alert('Failed to delete story.');
+  }
+
+  loadStories();
+</script>
